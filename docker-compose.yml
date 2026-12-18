@@ -1,0 +1,26 @@
+name: arise
+
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: arise-mongo
+    restart: unless-stopped
+    ports:
+      # Bind strictly to localhost so the database is never exposed on the LAN
+      - "127.0.0.1:${MONGO_PORT:-27017}:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:?Set MONGO_INITDB_ROOT_USERNAME in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?Set MONGO_INITDB_ROOT_PASSWORD in .env}
+      MONGO_INITDB_DATABASE: ${MONGO_DB_NAME:-arise}
+    volumes:
+      - arise_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  arise_mongo_data:
+    name: arise_mongo_data
