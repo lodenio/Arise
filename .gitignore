@@ -1,0 +1,51 @@
+# Local-only planning & reference folders (never commit)
+My_Suggestion/
+Plan/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.mobileprovision
+*.jks
+*.keystore
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build & cache outputs
+dist/
+build/
+.next/
+out/
+.expo/
+.turbo/
+*.tsbuildinfo
+coverage/
+
+# Logs & runtime files
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Database & Docker local data
+data/
+mongo-data/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
