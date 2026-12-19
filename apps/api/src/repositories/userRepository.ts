@@ -1,10 +1,4 @@
-import {
-  DAILY_QUEST_WARNING,
-  DEFAULT_BASE_STATS,
-  DEFAULT_QUEST_WINDOW_MS,
-  HYPERTROPHY_DAILY_QUEST_EXERCISES,
-  calculateXpForNextLevel,
-} from "@arise/shared";
+import { DEFAULT_BASE_STATS, calculateXpForNextLevel } from "@arise/shared";
 import { ApiHttpError } from "@/lib/apiResponse";
 import {
   PlayerProfileModel,
@@ -14,6 +8,7 @@ import {
   type PlayerProfileDocument,
   type UserDocument,
 } from "@/models";
+import { createDailyQuest } from "@/repositories/questRepository";
 
 function isMongoDuplicateKeyError(error: unknown): boolean {
   return (
@@ -89,48 +84,12 @@ export async function createPlayerAccount(params: {
       stats: { ...DEFAULT_BASE_STATS },
     });
 
-    const now = new Date();
-    const deadlineAt = new Date(now.getTime() + DEFAULT_QUEST_WINDOW_MS);
-
     await Promise.all([
-      QuestModel.create({
+      createDailyQuest({
         userId: user._id,
-        title: "DAILY QUEST",
-        subtitle: "PREPARING TO BECOME STRONG",
-        category: "DAILY",
-        status: "UNREAD",
-        exercises: HYPERTROPHY_DAILY_QUEST_EXERCISES.map((ex) => ({
-          ...ex,
-          current: 0,
-          completed: false,
-        })),
-        rewardOptions: [
-          {
-            id: "reward-recovery",
-            slotNumber: 1,
-            type: "STATUS_RECOVERY",
-            label: "STATUS RECOVERY",
-          },
-          {
-            id: "reward-stats",
-            slotNumber: 2,
-            type: "STAT_POINTS",
-            label: "STAT POINTS",
-            amount: 3,
-          },
-          {
-            id: "reward-xp",
-            slotNumber: 3,
-            type: "EXPERIENCE",
-            label: "EXPERIENCE POINTS",
-            amount: 100,
-          },
-        ],
-        warningText: DAILY_QUEST_WARNING,
-        startedAt: now,
-        deadlineAt,
-        completedAt: null,
-        rewardClaimed: false,
+        streakDays: 0,
+        level: 1,
+        initialStatus: "UNREAD",
       }),
       SkillModel.create({
         userId: user._id,
