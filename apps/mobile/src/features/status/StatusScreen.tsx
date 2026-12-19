@@ -19,6 +19,7 @@ import {
 import { DiamondDivider, SystemPanel, SystemText } from "@/components/system";
 import { AriseApiError, ariseApi } from "@/services/api/client";
 import { EquipmentSilhouettePane } from "./EquipmentSilhouettePane";
+import { StatSynergyPentagon } from "./StatSynergyPentagon";
 import {
   STATUS_ATTRIBUTES_LEFT,
   STATUS_ATTRIBUTES_RIGHT,
@@ -143,6 +144,7 @@ export function StatusScreen({ player, onPlayerUpdated }: StatusScreenProps) {
 
   const [variant, setVariant] = useState<PanelVariant>("BLUE");
   const [showEquipmentOnMobile, setShowEquipmentOnMobile] = useState(false);
+  const [showSynergyMap, setShowSynergyMap] = useState(false);
   const [allocatingStat, setAllocatingStat] = useState<StatKey | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -312,27 +314,49 @@ export function StatusScreen({ player, onPlayerUpdated }: StatusScreenProps) {
             })}
           </View>
 
-          {!isWide && (
+          <View className="flex-row gap-2">
             <Pressable
-              onPress={() => setShowEquipmentOnMobile((prev) => !prev)}
+              onPress={() => setShowSynergyMap((prev) => !prev)}
               className="px-3 py-1"
               style={{
                 borderWidth: 1,
-                borderColor: accentColor,
+                borderColor: showSynergyMap ? SYSTEM_SEMANTIC_COLORS.amberGold : accentColor,
                 borderRadius: 2,
               }}
             >
               <Text
                 style={{
-                  color: accentColor,
+                  color: showSynergyMap ? SYSTEM_SEMANTIC_COLORS.amberGold : accentColor,
                   fontFamily: SYSTEM_FONTS.techBold,
                   fontSize: 12,
                 }}
               >
-                {showEquipmentOnMobile ? "HIDE GEAR" : "SHOW GEAR"}
+                {showSynergyMap ? "HIDE SYNERGY" : "SYNERGY"}
               </Text>
             </Pressable>
-          )}
+
+            {!isWide && (
+              <Pressable
+                onPress={() => setShowEquipmentOnMobile((prev) => !prev)}
+                className="px-3 py-1"
+                style={{
+                  borderWidth: 1,
+                  borderColor: accentColor,
+                  borderRadius: 2,
+                }}
+              >
+                <Text
+                  style={{
+                    color: accentColor,
+                    fontFamily: SYSTEM_FONTS.techBold,
+                    fontSize: 12,
+                  }}
+                >
+                  {showEquipmentOnMobile ? "HIDE GEAR" : "SHOW GEAR"}
+                </Text>
+              </Pressable>
+            )}
+          </View>
         </View>
 
         <SystemPanel
@@ -367,6 +391,12 @@ export function StatusScreen({ player, onPlayerUpdated }: StatusScreenProps) {
             </View>
           )}
         </SystemPanel>
+
+        {showSynergyMap && (
+          <View className="mt-4">
+            <StatSynergyPentagon variant={variant} />
+          </View>
+        )}
       </View>
     </ScrollView>
   );
