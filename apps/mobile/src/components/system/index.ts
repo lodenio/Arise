@@ -8,3 +8,4 @@ export * from "./DiamondDivider";
 export * from "./SystemPanel";
 export * from "./SystemButton";
 export * from "./SystemText";
+export * from "./SystemAlertModal";
