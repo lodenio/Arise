@@ -22,18 +22,30 @@ export class ApiHttpError extends Error {
   readonly status: number;
   readonly code: string;
   readonly details?: unknown;
+  readonly headers?: Record<string, string>;
 
-  constructor(code: string, message: string, status: number, details?: unknown) {
+  constructor(
+    code: string,
+    message: string,
+    status: number,
+    details?: unknown,
+    headers?: Record<string, string>,
+  ) {
     super(message);
     this.name = "ApiHttpError";
     this.code = code;
     this.status = status;
     this.details = details;
+    this.headers = headers;
   }
 }
 
-export function apiSuccess<T>(data: T, status: number = 200): NextResponse<ApiSuccessBody<T>> {
-  return NextResponse.json({ ok: true, data }, { status });
+export function apiSuccess<T>(
+  data: T,
+  status: number = 200,
+  headers?: Record<string, string>,
+): NextResponse<ApiSuccessBody<T>> {
+  return NextResponse.json({ ok: true, data }, { status, ...(headers ? { headers } : {}) });
 }
 
 export function apiError(
@@ -41,6 +53,7 @@ export function apiError(
   message: string,
   status: number,
   details?: unknown,
+  headers?: Record<string, string>,
 ): NextResponse<ApiErrorBody> {
   return NextResponse.json(
     {
@@ -51,7 +64,7 @@ export function apiError(
         ...(details !== undefined ? { details } : {}),
       },
     },
-    { status },
+    { status, ...(headers ? { headers } : {}) },
   );
 }
 
@@ -61,7 +74,7 @@ export function apiError(
  */
 export function handleApiError(error: unknown): NextResponse<ApiErrorBody> {
   if (error instanceof ApiHttpError) {
-    return apiError(error.code, error.message, error.status, error.details);
+    return apiError(error.code, error.message, error.status, error.details, error.headers);
   }
 
   if (error instanceof ZodError) {
