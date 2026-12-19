@@ -1,12 +1,15 @@
 import type {
   AllocateStatPointsInput,
   ClaimQuestRewardInput,
+  EquipInventoryItemInput,
+  InventoryItem,
   LogExerciseProgressInput,
   LoginInput,
   PlayerProfile,
   Quest,
   QuestRewardOption,
   RegisterPlayerInput,
+  Skill,
   TimerUrgency,
 } from "@arise/shared";
 import { defaultTokenStore, type AuthTokens, type TokenStore } from "./tokenStore";
@@ -220,6 +223,28 @@ export function createAriseApiClient(options: AriseApiClientOptions = {}) {
     async allocateStat(input: AllocateStatPointsInput): Promise<{ player: PlayerProfile }> {
       return request<{ player: PlayerProfile }>(
         "/api/player/stats/allocate",
+        { method: "POST", body: JSON.stringify(input) },
+        true,
+      );
+    },
+
+    async getSkills(): Promise<{ skills: Skill[] }> {
+      return request<{ skills: Skill[] }>("/api/skills", { method: "GET" }, true);
+    },
+
+    async getInventory(): Promise<{ gold: number; items: InventoryItem[] }> {
+      return request<{ gold: number; items: InventoryItem[] }>(
+        "/api/inventory",
+        { method: "GET" },
+        true,
+      );
+    },
+
+    async equipInventoryItem(
+      input: EquipInventoryItemInput,
+    ): Promise<{ items: InventoryItem[]; equippedItem: InventoryItem }> {
+      return request<{ items: InventoryItem[]; equippedItem: InventoryItem }>(
+        "/api/inventory/equip",
         { method: "POST", body: JSON.stringify(input) },
         true,
       );

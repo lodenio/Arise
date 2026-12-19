@@ -7,12 +7,13 @@ import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-cont
 import { SystemText } from "@/components/system";
 import { WelcomeAuthScreen } from "@/features/onboarding";
 import { QuestDirectionsScreen } from "@/features/quest";
+import { SkillsScreen } from "@/features/skills";
 import { StatusScreen } from "@/features/status";
 import { ariseApi } from "@/services/api/client";
 import { defaultTokenStore } from "@/services/api/tokenStore";
 import { useSystemFonts } from "@/theme/fonts";
 
-type ActiveTab = "QUEST" | "STATUS";
+type ActiveTab = "QUEST" | "STATUS" | "SKILLS";
 
 function AuthenticatedShell({
   player,
@@ -62,11 +63,11 @@ function AuthenticatedShell({
       </View>
 
       <View className="flex-1">
-        {activeTab === "QUEST" ? (
-          <QuestDirectionsScreen onPlayerUpdated={onPlayerUpdated} />
-        ) : (
+        {activeTab === "QUEST" && <QuestDirectionsScreen onPlayerUpdated={onPlayerUpdated} />}
+        {activeTab === "STATUS" && (
           <StatusScreen player={player} onPlayerUpdated={onPlayerUpdated} />
         )}
+        {activeTab === "SKILLS" && <SkillsScreen />}
       </View>
 
       {/* Bottom System navigation bar */}
@@ -77,7 +78,7 @@ function AuthenticatedShell({
           borderTopColor: SYSTEM_SEMANTIC_COLORS.iceCyan,
         }}
       >
-        {(["QUEST", "STATUS"] as const).map((tab) => {
+        {(["QUEST", "STATUS", "SKILLS"] as const).map((tab) => {
           const isActive = activeTab === tab;
           return (
             <Pressable
