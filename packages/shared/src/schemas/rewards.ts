@@ -107,3 +107,10 @@ export const InventoryItemSchema = z.object({
 });
 
 export type InventoryItem = z.infer<typeof InventoryItemSchema>;
+
+export const EquipInventoryItemSchema = z.object({
+  itemId: z.string().min(1),
+  slot: EquipmentSlotSchema.nullable(),
+});
+
+export type EquipInventoryItemInput = z.infer<typeof EquipInventoryItemSchema>;
