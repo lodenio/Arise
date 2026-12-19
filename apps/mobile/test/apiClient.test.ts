@@ -1,6 +1,6 @@
 import { DEFAULT_BASE_STATS } from "@arise/shared";
 import { describe, expect, it, vi } from "vitest";
-import { AriseApiError, createAriseApiClient } from "../src/services/api/client";
+import { AriseApiError, createAriseApiClient, resolveApiBaseUrl } from "../src/services/api/client";
 import { createMemoryStorageAdapter, createTokenStore } from "../src/services/api/tokenStore";
 
 const MOCK_PLAYER = {
@@ -112,5 +112,25 @@ describe("mobile secure tokenStore & API client", () => {
 
     await expect(client.getMe()).rejects.toThrow(AriseApiError);
     expect(await store.getTokens()).toBeNull();
+  });
+
+  it("derives LAN API URL from Expo Metro hostUri when env is loopback", () => {
+    expect(
+      resolveApiBaseUrl({
+        explicitUrl: "http://127.0.0.1:3001",
+        hostUri: "10.164.85.236:8081",
+      }),
+    ).toBe("http://10.164.85.236:3001");
+
+    expect(
+      resolveApiBaseUrl({
+        explicitUrl: "https://api.arise.dev/",
+        hostUri: "10.164.85.236:8081",
+      }),
+    ).toBe("https://api.arise.dev");
+
+    expect(resolveApiBaseUrl({ explicitUrl: undefined, hostUri: null })).toBe(
+      "http://127.0.0.1:3001",
+    );
   });
 });

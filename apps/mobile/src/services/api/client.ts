@@ -68,26 +68,87 @@ export interface AriseApiClientOptions {
   fetchImpl?: typeof fetch;
 }
 
-function normalizeBaseUrl(rawUrl?: string): string {
-  const url = rawUrl ?? process.env.EXPO_PUBLIC_API_URL ?? "http://127.0.0.1:3001";
-  return url.replace(/\/+$/, "");
+const LOOPBACK_URL_REGEX = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/i;
+
+/**
+ * Resolves the backend API base URL. When EXPO_PUBLIC_API_URL is unset or points
+ * to loopback (`127.0.0.1` / `localhost`), automatically derives the PC's LAN IP
+ * from Expo Go's Metro `hostUri` so physical devices reach the local API server.
+ */
+export function resolveApiBaseUrl(params: {
+  explicitUrl?: string;
+  hostUri?: string | null;
+  apiPort?: number;
+}): string {
+  const port = params.apiPort ?? 3001;
+  const trimmedExplicit = params.explicitUrl?.trim().replace(/\/+$/, "");
+
+  if (trimmedExplicit && !LOOPBACK_URL_REGEX.test(trimmedExplicit)) {
+    return trimmedExplicit;
+  }
+
+  if (params.hostUri) {
+    const cleanedHost = params.hostUri
+      .replace(/^[a-z]+:\/\//i, "")
+      .split(":")[0]
+      ?.trim();
+    if (cleanedHost && cleanedHost !== "127.0.0.1" && cleanedHost !== "localhost") {
+      return `http://${cleanedHost}:${port}`;
+    }
+  }
+
+  return trimmedExplicit || `http://127.0.0.1:${port}`;
+}
+
+async function detectExpoHostUri(): Promise<string | null> {
+  if (typeof navigator === "undefined" || navigator.product !== "ReactNative") {
+    return null;
+  }
+  try {
+    const constantsModule = await import("expo-constants");
+    const constants = constantsModule.default;
+    return (
+      constants.expoConfig?.hostUri ??
+      (constants as { expoGoConfig?: { debuggerHost?: string } }).expoGoConfig?.debuggerHost ??
+      null
+    );
+  } catch {
+    return null;
+  }
 }
 
 /**
  * Typed HTTP client for the Arise backend with single-flight 401 refresh rotation.
  */
 export function createAriseApiClient(options: AriseApiClientOptions = {}) {
-  const baseUrl = normalizeBaseUrl(options.baseUrl);
   const tokenStore = options.tokenStore ?? defaultTokenStore;
   const fetchFn = options.fetchImpl ?? fetch;
 
+  let resolvedBaseUrlPromise: Promise<string> | null = null;
   let activeRefreshPromise: Promise<AuthTokens | null> | null = null;
+
+  async function getBaseUrl(): Promise<string> {
+    if (options.baseUrl) {
+      return resolveApiBaseUrl({ explicitUrl: options.baseUrl });
+    }
+    if (!resolvedBaseUrlPromise) {
+      resolvedBaseUrlPromise = (async () => {
+        const hostUri = await detectExpoHostUri();
+        return resolveApiBaseUrl({
+          explicitUrl: process.env.EXPO_PUBLIC_API_URL,
+          hostUri,
+        });
+      })();
+    }
+    return resolvedBaseUrlPromise;
+  }
 
   async function rawFetch<T>(
     path: string,
     init: RequestInit,
     accessToken?: string,
   ): Promise<{ status: number; envelope: ApiEnvelope<T> }> {
+    const baseUrl = await getBaseUrl();
     const headers = new Headers(init.headers);
     if (init.body !== undefined && !headers.has("Content-Type")) {
       headers.set("Content-Type", "application/json");
