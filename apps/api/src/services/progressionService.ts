@@ -9,6 +9,7 @@ import {
   type PlayerProfile,
   type Quest,
   type QuestRewardOption,
+  type Stats,
   type TimerUrgency,
 } from "@arise/shared";
 import { ApiHttpError } from "@/lib/apiResponse";
@@ -83,6 +84,16 @@ async function requirePlayerProfile(userId: string): Promise<PlayerProfileDocume
   return profile;
 }
 
+function toPlainStats(stats: Stats): Stats {
+  return {
+    strength: stats.strength,
+    vitality: stats.vitality,
+    agility: stats.agility,
+    intelligence: stats.intelligence,
+    sense: stats.sense,
+  };
+}
+
 function applyXpAndVitals(
   profile: PlayerProfileDocument,
   gainedXp: number,
@@ -98,7 +109,7 @@ function applyXpAndVitals(
   maxMp: number;
 } {
   const xpResult = applyXpGain(profile.level, profile.xp, gainedXp);
-  const vitals = calculateDerivedVitals(xpResult.level, profile.stats);
+  const vitals = calculateDerivedVitals(xpResult.level, toPlainStats(profile.stats));
 
   // Restore full HP/MP whenever the player levels up
   const hp = xpResult.levelsGained > 0 ? vitals.maxHp : Math.min(profile.hp, vitals.maxHp);
@@ -365,7 +376,7 @@ export async function allocatePlayerStat(
   let allocation;
   try {
     allocation = allocateStatPoints(
-      profile.stats,
+      toPlainStats(profile.stats),
       profile.remainingPoints,
       input.stat,
       input.points,

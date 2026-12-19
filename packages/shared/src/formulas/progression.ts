@@ -109,7 +109,11 @@ export function allocateStatPoints(
 
   return {
     stats: {
-      ...currentStats,
+      strength: currentStats.strength,
+      vitality: currentStats.vitality,
+      agility: currentStats.agility,
+      intelligence: currentStats.intelligence,
+      sense: currentStats.sense,
       [statKey]: nextValue,
     },
     remainingPoints: remainingPoints - pointsToSpend,

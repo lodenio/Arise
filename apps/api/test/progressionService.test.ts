@@ -199,8 +199,11 @@ describe("progressionService", () => {
 
     const res = await allocatePlayerStat("user-1", { stat: "vitality", points: 2 });
     expect(res.player.stats.vitality).toBe(12);
+    expect(res.player.stats.intelligence).toBe(10);
     expect(res.player.remainingPoints).toBe(1);
     expect(res.player.maxHp).toBe(130);
+    expect(res.player.maxMp).toBe(10);
+    expect(Number.isFinite(res.player.mp)).toBe(true);
 
     await expect(allocatePlayerStat("user-1", { stat: "strength", points: 5 })).rejects.toThrow(
       "Insufficient remaining stat points.",
