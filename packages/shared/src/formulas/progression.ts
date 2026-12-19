@@ -1,8 +1,4 @@
-import {
-  DEFAULT_BASE_STATS,
-  type StatKey,
-  type Stats,
-} from "../schemas/stats";
+import { DEFAULT_BASE_STATS, type StatKey, type Stats } from "../schemas/stats";
 import type { TimerUrgency } from "../schemas/quest";
 
 export const STAT_POINTS_PER_LEVEL = 5;

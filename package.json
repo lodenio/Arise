@@ -12,10 +12,16 @@
     "dev:api": "pnpm --filter @arise/api dev",
     "dev:mobile": "pnpm --filter @arise/mobile start",
     "build": "pnpm -r --if-present build",
-    "lint": "pnpm -r --if-present lint",
+    "lint": "pnpm exec eslint .",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
     "format": "pnpm exec prettier --write .",
     "format:check": "pnpm exec prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.24.0",
+    "eslint": "^9.24.0",
+    "prettier": "^3.5.3",
+    "typescript-eslint": "^8.29.1"
   }
 }

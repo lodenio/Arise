@@ -25,6 +25,7 @@ Arise/
 ## Development Workflow
 
 We build incrementally in small, single-concern commits:
+
 1. Plan the section/feature and validate the design against the System UI specification.
 2. Implement with reusable primitives and shared contracts (`@arise/shared`).
 3. Verify (`typecheck`, `lint`, `test`) before committing.

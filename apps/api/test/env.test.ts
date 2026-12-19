@@ -13,10 +13,7 @@ describe("server env validation", () => {
   it("parses valid server env and normalizes allowed CORS origins", () => {
     const parsed = parseServerEnv(VALID_ENV);
     expect(parsed.NODE_ENV).toBe("development");
-    expect(getAllowedOrigins(parsed)).toEqual([
-      "http://localhost:8081",
-      "http://localhost:19006",
-    ]);
+    expect(getAllowedOrigins(parsed)).toEqual(["http://localhost:8081", "http://localhost:19006"]);
   });
 
   it("rejects non-mongodb URIs", () => {

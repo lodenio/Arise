@@ -11,9 +11,7 @@ const ServerEnvSchema = z
         (uri) => uri.startsWith("mongodb://") || uri.startsWith("mongodb+srv://"),
         "MONGODB_URI must use mongodb:// or mongodb+srv://",
       ),
-    JWT_ACCESS_SECRET: z
-      .string()
-      .min(32, "JWT_ACCESS_SECRET must be at least 32 characters long"),
+    JWT_ACCESS_SECRET: z.string().min(32, "JWT_ACCESS_SECRET must be at least 32 characters long"),
     JWT_REFRESH_SECRET: z
       .string()
       .min(32, "JWT_REFRESH_SECRET must be at least 32 characters long"),

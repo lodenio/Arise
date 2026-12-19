@@ -10,12 +10,8 @@ import {
 describe("shared Zod schemas", () => {
   it("validates hypertrophy daily quest defaults without endurance cardio", () => {
     expect(HYPERTROPHY_DAILY_QUEST_EXERCISES.length).toBeGreaterThanOrEqual(4);
-    const hasProtein = HYPERTROPHY_DAILY_QUEST_EXERCISES.some(
-      (ex) => ex.category === "NUTRITION",
-    );
-    const hasRecovery = HYPERTROPHY_DAILY_QUEST_EXERCISES.some(
-      (ex) => ex.category === "RECOVERY",
-    );
+    const hasProtein = HYPERTROPHY_DAILY_QUEST_EXERCISES.some((ex) => ex.category === "NUTRITION");
+    const hasRecovery = HYPERTROPHY_DAILY_QUEST_EXERCISES.some((ex) => ex.category === "RECOVERY");
     expect(hasProtein).toBe(true);
     expect(hasRecovery).toBe(true);
   });
@@ -44,7 +40,9 @@ describe("shared Zod schemas", () => {
 
   it("rejects negative or non-integer stat allocations and negative exercise logs", () => {
     expect(AllocateStatPointsSchema.safeParse({ stat: "strength", points: 0 }).success).toBe(false);
-    expect(AllocateStatPointsSchema.safeParse({ stat: "strength", points: 1.5 }).success).toBe(false);
+    expect(AllocateStatPointsSchema.safeParse({ stat: "strength", points: 1.5 }).success).toBe(
+      false,
+    );
     expect(LogExerciseProgressSchema.safeParse({ exerciseId: "push-ups", delta: -5 }).success).toBe(
       false,
     );

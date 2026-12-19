@@ -1,13 +1,7 @@
 import { z } from "zod";
 
 /** Core attribute keys matching the System Status panel and 5-stat pentagon. */
-export const StatKeySchema = z.enum([
-  "strength",
-  "vitality",
-  "agility",
-  "intelligence",
-  "sense",
-]);
+export const StatKeySchema = z.enum(["strength", "vitality", "agility", "intelligence", "sense"]);
 
 export type StatKey = z.infer<typeof StatKeySchema>;
 
