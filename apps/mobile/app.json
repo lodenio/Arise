@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Arise",
+    "slug": "arise-system",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#040A1E",
+    "plugins": ["expo-secure-store", "expo-font"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "dev.lodenio.arise"
+    },
+    "android": {
+      "package": "dev.lodenio.arise",
+      "adaptiveIcon": {
+        "backgroundColor": "#040A1E"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
