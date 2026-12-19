@@ -7,9 +7,12 @@ import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-cont
 import { SystemText } from "@/components/system";
 import { WelcomeAuthScreen } from "@/features/onboarding";
 import { QuestDirectionsScreen } from "@/features/quest";
+import { StatusScreen } from "@/features/status";
 import { ariseApi } from "@/services/api/client";
 import { defaultTokenStore } from "@/services/api/tokenStore";
 import { useSystemFonts } from "@/theme/fonts";
+
+type ActiveTab = "QUEST" | "STATUS";
 
 function AuthenticatedShell({
   player,
@@ -21,6 +24,7 @@ function AuthenticatedShell({
   onLoggedOut: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  const [activeTab, setActiveTab] = useState<ActiveTab>("QUEST");
 
   return (
     <View
@@ -57,7 +61,45 @@ function AuthenticatedShell({
         </Pressable>
       </View>
 
-      <QuestDirectionsScreen onPlayerUpdated={onPlayerUpdated} />
+      <View className="flex-1">
+        {activeTab === "QUEST" ? (
+          <QuestDirectionsScreen onPlayerUpdated={onPlayerUpdated} />
+        ) : (
+          <StatusScreen player={player} onPlayerUpdated={onPlayerUpdated} />
+        )}
+      </View>
+
+      {/* Bottom System navigation bar */}
+      <View
+        className="flex-row border-t"
+        style={{
+          backgroundColor: SYSTEM_PANEL_THEMES.BLUE.insetSurface,
+          borderTopColor: SYSTEM_SEMANTIC_COLORS.iceCyan,
+        }}
+      >
+        {(["QUEST", "STATUS"] as const).map((tab) => {
+          const isActive = activeTab === tab;
+          return (
+            <Pressable
+              key={tab}
+              onPress={() => setActiveTab(tab)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isActive }}
+              className="flex-1 items-center py-3"
+              style={{
+                backgroundColor: isActive ? "rgba(14, 116, 144, 0.35)" : "transparent",
+                borderTopWidth: isActive ? 2 : 0,
+                borderTopColor: SYSTEM_SEMANTIC_COLORS.iceCyan,
+              }}
+            >
+              <SystemText
+                text={isActive ? `[[cyan:${tab}]]` : `[[dim:${tab}]]`}
+                preset="buttonLabel"
+              />
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
