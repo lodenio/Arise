@@ -1,4 +1,4 @@
-import type { ExerciseUnit, QuestExercise, TimerUrgency } from "@arise/shared";
+import type { ExerciseUnit, QuestExercise, QuestRewardOption, TimerUrgency } from "@arise/shared";
 
 export interface QuickLogStep {
   readonly delta: number;
@@ -70,4 +70,32 @@ export function formatCountdown(nowMs: number, deadlineMs: number): string {
 
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${pad(hours)} : ${pad(minutes)} : ${pad(seconds)}`;
+}
+
+/** Formats reward slot title matching `REWARD #1. STATUS RECOVERY`. */
+export function formatRewardOptionLabel(
+  option: Pick<QuestRewardOption, "slotNumber" | "label">,
+): string {
+  return `REWARD #${option.slotNumber}. ${option.label}`;
+}
+
+/** Builds stacked `YOU LEVELED UP!` lines matching the reference multi-level modal. */
+export function buildLevelUpAlertLines(levelsGained: number): string[] {
+  const count = Math.min(5, Math.max(0, Math.floor(levelsGained)));
+  return Array.from({ length: count }, () => "YOU [[green:LEVELED]] UP!");
+}
+
+/** Toggles a reward choice while enforcing the selectable reward cap. */
+export function toggleRewardSelection(
+  currentIds: ReadonlyArray<string>,
+  rewardId: string,
+  maxChoices: number = 1,
+): string[] {
+  if (currentIds.includes(rewardId)) {
+    return currentIds.filter((id) => id !== rewardId);
+  }
+  if (maxChoices <= 1) {
+    return [rewardId];
+  }
+  return [...currentIds.slice(-(maxChoices - 1)), rewardId];
 }

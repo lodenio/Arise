@@ -1,14 +1,66 @@
 import "./global.css";
-import { SYSTEM_PANEL_THEMES, type PlayerProfile } from "@arise/shared";
+import { SYSTEM_PANEL_THEMES, SYSTEM_SEMANTIC_COLORS, type PlayerProfile } from "@arise/shared";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { View } from "react-native";
-import { SafeAreaProvider } from "react-native-safe-area-context";
-import { SystemButton, SystemPanel, SystemText } from "@/components/system";
+import { Pressable, View } from "react-native";
+import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
+import { SystemText } from "@/components/system";
 import { WelcomeAuthScreen } from "@/features/onboarding";
+import { QuestDirectionsScreen } from "@/features/quest";
 import { ariseApi } from "@/services/api/client";
 import { defaultTokenStore } from "@/services/api/tokenStore";
 import { useSystemFonts } from "@/theme/fonts";
+
+function AuthenticatedShell({
+  player,
+  onPlayerUpdated,
+  onLoggedOut,
+}: {
+  player: PlayerProfile;
+  onPlayerUpdated: (player: PlayerProfile) => void;
+  onLoggedOut: () => void;
+}) {
+  const insets = useSafeAreaInsets();
+
+  return (
+    <View
+      className="flex-1"
+      style={{
+        backgroundColor: SYSTEM_PANEL_THEMES.BLUE.gradientColors[0],
+        paddingTop: insets.top,
+        paddingBottom: insets.bottom,
+      }}
+    >
+      {/* Compact System HUD top bar */}
+      <View
+        className="flex-row items-center justify-between px-4 py-2.5 border-b"
+        style={{
+          backgroundColor: SYSTEM_PANEL_THEMES.BLUE.insetSurface,
+          borderBottomColor: SYSTEM_SEMANTIC_COLORS.iceCyan,
+        }}
+      >
+        <View className="flex-row items-center gap-3">
+          <SystemText text={`[[green:${player.name}]]`} preset="bodyDirective" />
+          <SystemText text={`LV.${player.level}`} preset="statValue" />
+          {player.remainingPoints > 0 && (
+            <SystemText text={`[[cyan:+${player.remainingPoints} PTS]]`} preset="statBonus" />
+          )}
+        </View>
+        <Pressable
+          onPress={async () => {
+            await ariseApi.logout();
+            onLoggedOut();
+          }}
+          hitSlop={8}
+        >
+          <SystemText text="[[dim:LOGOUT]]" preset="statBonus" />
+        </Pressable>
+      </View>
+
+      <QuestDirectionsScreen onPlayerUpdated={onPlayerUpdated} />
+    </View>
+  );
+}
 
 export default function App() {
   const [fontsLoaded] = useSystemFonts();
@@ -61,35 +113,11 @@ export default function App() {
       {!player ? (
         <WelcomeAuthScreen onAuthenticated={setPlayer} />
       ) : (
-        <View
-          className="flex-1 items-center justify-center px-5"
-          style={{ backgroundColor: SYSTEM_PANEL_THEMES.BLUE.gradientColors[0] }}
-        >
-          <View className="w-full max-w-[440px]">
-            <SystemPanel title="ALARM" badge="alert">
-              <View className="items-center gap-4 py-3">
-                <SystemText
-                  text={`[WELCOME BACK, [[green:${player.name}]].]`}
-                  preset="sectionHeading"
-                  align="center"
-                />
-                <SystemText
-                  text={`LEVEL ${player.level} · REMAINING POINTS: [[cyan:${player.remainingPoints}]]`}
-                  preset="bodyDirective"
-                  align="center"
-                />
-                <SystemButton
-                  label="LOGOUT"
-                  tone="secondary"
-                  onPress={async () => {
-                    await ariseApi.logout();
-                    setPlayer(null);
-                  }}
-                />
-              </View>
-            </SystemPanel>
-          </View>
-        </View>
+        <AuthenticatedShell
+          player={player}
+          onPlayerUpdated={setPlayer}
+          onLoggedOut={() => setPlayer(null)}
+        />
       )}
     </SafeAreaProvider>
   );
